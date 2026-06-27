@@ -8,11 +8,13 @@ import (
 	"github.com/bluenviron/gortsplib/v5/pkg/format"
 	"github.com/pion/rtp"
 
+	"github.com/bluenviron/mediamtx/internal/conf"
 	"github.com/bluenviron/mediamtx/internal/errordumper"
 	"github.com/bluenviron/mediamtx/internal/logger"
 	"github.com/bluenviron/mediamtx/internal/ntpestimator"
 	"github.com/bluenviron/mediamtx/internal/unit"
 )
+
 
 func multiplyAndDivide(v, m, d int64) int64 {
 	secs := v / d
@@ -42,6 +44,7 @@ type streamFormat struct {
 	alwaysAvailable      bool
 	rtpMaxPayloadSize    int
 	replaceNTP           bool
+	seiInject            *conf.SEIInjectConf
 	inboundFramesInError *errordumper.Dumper
 	inboundBytes         *atomic.Uint64
 	outboundBytes        *atomic.Uint64
@@ -55,6 +58,7 @@ type streamFormat struct {
 	ptsOffset     int64
 	formatUpdater formatUpdater
 	unitRemuxer   unitRemuxer
+	seiInjector   seiInjector
 	rtpEncoder    rtpEncoder
 	rtpTimeOffset uint32
 	ntpEstimator  *ntpestimator.Estimator
@@ -72,6 +76,15 @@ func (sf *streamFormat) initialize() error {
 
 	sf.formatUpdater = newFormatUpdater(sf.outFormat)
 	sf.unitRemuxer = newUnitRemuxer(sf.outFormat)
+
+	if sf.seiInject != nil && sf.seiInject.Enabled {
+		switch sf.outFormat.(type) {
+		case *format.H264, *format.H265:
+			uuid, _ := sf.seiInject.Validate()
+			provider := NewSEIDataProvider(sf.seiInject)
+			sf.seiInjector = newSEIInjector(uuid, provider)
+		}
+	}
 
 	if sf.replaceNTP {
 		sf.ntpEstimator = &ntpestimator.Estimator{

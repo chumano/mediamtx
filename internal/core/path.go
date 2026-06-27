@@ -836,6 +836,7 @@ func (pa *path) setAvailable(
 		WriteQueueSize:        pa.writeQueueSize,
 		RTPMaxPayloadSize:     pa.rtpMaxPayloadSize,
 		ReplaceNTP:            replaceNTP,
+		SEIInject:             &pa.conf.SEIInject,
 		Parent:                pa,
 	}
 	err := pa.stream.Initialize()

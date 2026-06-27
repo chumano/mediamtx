@@ -280,6 +280,7 @@ type Stream struct {
 	WriteQueueSize        int
 	RTPMaxPayloadSize     int
 	ReplaceNTP            bool
+	SEIInject             *conf.SEIInjectConf
 	Parent                logger.Writer
 
 	outDescMutex sync.RWMutex
@@ -352,6 +353,7 @@ func (s *Stream) Initialize() error {
 			alwaysAvailable:      s.AlwaysAvailable,
 			rtpMaxPayloadSize:    s.RTPMaxPayloadSize,
 			replaceNTP:           s.ReplaceNTP,
+			seiInject:            s.SEIInject,
 			inboundBytes:         &s.inboundBytes,
 			outboundBytes:        &s.outboundBytes,
 			updateLastTime:       s.updateLastTime,

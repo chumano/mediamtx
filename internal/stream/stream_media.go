@@ -6,6 +6,7 @@ import (
 
 	"github.com/bluenviron/gortsplib/v5/pkg/description"
 	"github.com/bluenviron/gortsplib/v5/pkg/format"
+	"github.com/bluenviron/mediamtx/internal/conf"
 	"github.com/bluenviron/mediamtx/internal/errordumper"
 	"github.com/bluenviron/mediamtx/internal/logger"
 	"github.com/pion/rtp"
@@ -16,6 +17,7 @@ type streamMedia struct {
 	alwaysAvailable      bool
 	rtpMaxPayloadSize    int
 	replaceNTP           bool
+	seiInject            *conf.SEIInjectConf
 	inboundBytes         *atomic.Uint64
 	outboundBytes        *atomic.Uint64
 	updateLastTime       func(time.Duration)
@@ -43,6 +45,7 @@ func (sm *streamMedia) initialize() error {
 			alwaysAvailable:      sm.alwaysAvailable,
 			rtpMaxPayloadSize:    sm.rtpMaxPayloadSize,
 			replaceNTP:           sm.replaceNTP,
+			seiInject:            sm.seiInject,
 			inboundFramesInError: sm.inboundFramesInError,
 			inboundBytes:         sm.inboundBytes,
 			outboundBytes:        sm.outboundBytes,

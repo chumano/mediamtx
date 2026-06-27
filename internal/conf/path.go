@@ -210,6 +210,9 @@ type Path struct {
 	Regexp *regexp.Regexp `json:"-"`    // filled by Validate()
 	Name   string         `json:"name"` // filled by Validate()
 
+	// SEI injection
+	SEIInject SEIInjectConf `json:"seiInject"`
+
 	// General
 	Source                     string   `json:"source"`
 	SourceFingerprint          string   `json:"sourceFingerprint"`
@@ -436,6 +439,13 @@ func (pconf *Path) validate(
 			return fmt.Errorf("invalid regular expression: %s", name[1:])
 		}
 		pconf.Regexp = regexp
+	}
+
+	// SEI inject
+	if pconf.SEIInject.Enabled {
+		if _, err := pconf.SEIInject.Validate(); err != nil {
+			return err
+		}
 	}
 
 	// common configuration errors
