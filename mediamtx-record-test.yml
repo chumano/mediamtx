@@ -17,6 +17,7 @@ paths:
     recordFormat: fmp4
     recordPartDuration: 1s
     recordSegmentDuration: 30s
+    recordDeleteAfter: 30m
     seiInject:
       enabled: true
       uuid: "6d656469-616d-7478-8000-000000000002"
